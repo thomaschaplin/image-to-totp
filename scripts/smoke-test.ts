@@ -5,7 +5,7 @@
  *
  *   node scripts/smoke-test.ts
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -15,6 +15,20 @@ const fixture = join(root, "test/fixtures/legacy-2fa.png");
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const sh = (cmd: string, args: string[], cwd: string): string =>
   execFileSync(cmd, args, { cwd, encoding: "utf8", shell: process.platform === "win32" }).trim();
+
+// `npm publish` silently "auto-corrects" (in fact removes) package.json fields it considers
+// invalid, such as a bin path starting with "./". `npm pack` and publint don't do this, so run
+// a publish dry run and fail on any correction, before a real release ships a broken package.
+const publishCheck = spawnSync(npm, ["publish", "--dry-run", "--ignore-scripts"], {
+  cwd: root,
+  encoding: "utf8",
+  shell: process.platform === "win32",
+});
+const publishOutput = `${publishCheck.stdout}${publishCheck.stderr}`;
+if (/auto-corrected|invalid and removed/i.test(publishOutput)) {
+  throw new Error(`npm publish would modify package.json:\n${publishOutput}`);
+}
+console.log("publish dry run: package.json needs no corrections");
 
 const dir = mkdtempSync(join(tmpdir(), "image-to-totp-smoke-"));
 try {

@@ -59,7 +59,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.cts",
   "bin": {
-    "image-to-totp": "./dist/cli.mjs"
+    "image-to-totp": "dist/cli.mjs"
   },
   "files": [
     "dist",
