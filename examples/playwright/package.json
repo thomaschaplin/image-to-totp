@@ -1,0 +1,17 @@
+{
+  "name": "image-to-totp-playwright-example",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end example: enrol in 2FA by scanning a QR code, then log in with Playwright.",
+  "scripts": {
+    "start": "node demo-app/server.ts",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@thomaschaplin/image-to-totp": "file:../.."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "zxing-wasm": "^3.1.8"
+  }
+}

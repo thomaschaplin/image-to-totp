@@ -1,82 +1,103 @@
 {
-    "name": "@thomaschaplin/image-to-totp",
-    "version": "2.1.3",
-    "description": "image-to-totp converts qr code images to totp codes",
-    "main": "build/index.js",
-    "files": [
-        "build",
-        "LICENSE",
-        "readme.md",
-        "assets/logo.png"
-    ],
-    "scripts": {
-        "test": "jest --runInBand",
-        "test:coverage": "jest --runInBand --coverage",
-        "test:mutation": "stryker run",
-        "build": "rm -rf ./build && tsc",
-        "watch": "rm -rf ./build && tsc --watch",
-        "lint": "./node_modules/eslint/bin/eslint.js 'src/**/*.ts'",
-        "prettify": "prettier '**/*.ts' --write",
-        "lintFull": "npm run prettify && npm run lint -- --fix"
+  "name": "@thomaschaplin/image-to-totp",
+  "version": "3.0.0",
+  "description": "Turn 2FA QR codes into one-time passwords. Decode otpauth:// QR images, generate and verify TOTP/HOTP codes — built for automated browser testing.",
+  "keywords": [
+    "2fa",
+    "totp",
+    "hotp",
+    "otp",
+    "otpauth",
+    "qr-code",
+    "two-factor",
+    "mfa",
+    "authenticator",
+    "google-authenticator",
+    "playwright",
+    "cypress",
+    "puppeteer",
+    "e2e",
+    "testing"
+  ],
+  "homepage": "https://github.com/thomaschaplin/image-to-totp#readme",
+  "bugs": {
+    "url": "https://github.com/thomaschaplin/image-to-totp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thomaschaplin/image-to-totp.git"
+  },
+  "funding": "https://github.com/sponsors/thomaschaplin",
+  "license": "MIT",
+  "author": "Thomas Chaplin",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/thomaschaplin/image-to-totp"
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      }
     },
-    "bugs": {
-        "url": "https://github.com/thomaschaplin/image-to-totp/issues"
-    },
-    "homepage": "https://github.com/thomaschaplin/image-to-totp#readme",
-    "keywords": [
-        "thomaschaplin",
-        "thomas",
-        "chaplin",
-        "authy",
-        "2FA",
-        "image-to-totp",
-        "two-fa",
-        "two-factor",
-        "totp",
-        "qr-code"
-    ],
-    "author": "Thomas Chaplin <thomaschaplin@outlook.com>",
-    "license": "MIT",
-    "devDependencies": {
-        "@stryker-mutator/core": "^4.4.1",
-        "@stryker-mutator/jest-runner": "^4.4.1",
-        "@stryker-mutator/typescript-checker": "^4.4.1",
-        "@thomaschaplin/eslint-config": "^1.0.1",
-        "@types/jest": "^27.0.3",
-        "@types/node": "^16.11.10",
-        "@typescript-eslint/eslint-plugin": "^5.4.0",
-        "@typescript-eslint/parser": "^5.4.0",
-        "eslint": "^8.3.0",
-        "eslint-plugin-import": "^2.25.3",
-        "eslint-plugin-jest": "^25.3.0",
-        "husky": "^4.3.8",
-        "jest": "^27.3.1",
-        "kelonio": "^0.6.0",
-        "lint-staged": "^12.1.2",
-        "prettier": "^2.5.0",
-        "ts-jest": "^27.0.7",
-        "typescript": "^4.5.2"
-    },
-    "dependencies": {
-        "jimp": "^0.16.1",
-        "jsqr": "^1.4.0",
-        "otpauth": "^5.0.9"
-    },
-    "lint-staged": {
-        "*.js": [
-            "prettier --write",
-            "./node_modules/eslint/bin/eslint.js --fix"
-        ],
-        "*.ts": [
-            "prettier --write",
-            "./node_modules/eslint/bin/eslint.js --fix"
-        ],
-        "*.json": [
-            "prettier --write"
-        ]
-    }
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "bin": {
+    "image-to-totp": "./dist/cli.mjs"
+  },
+  "files": [
+    "dist",
+    "assets/logo.png"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check:package": "publint --strict && attw --pack . --profile node16",
+    "examples": "node examples/run-all.ts",
+    "prepublishOnly": "npm run build",
+    "smoke": "node scripts/smoke-test.ts"
+  },
+  "dependencies": {
+    "zxing-wasm": "^3.1.8"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
 }

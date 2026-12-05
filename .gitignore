@@ -1,5 +1,7 @@
 node_modules
-build
+dist
 coverage
-*.stryker-tmp
-reports
+*.tgz
+.DS_Store
+test-results
+playwright-report

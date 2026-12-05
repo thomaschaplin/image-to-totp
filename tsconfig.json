@@ -1,20 +1,28 @@
 {
-    "compilerOptions": {
-        "outDir": "./build",
-        "allowJs": false,
-        "module": "commonjs",
-        "target": "es5",
-        "lib": ["es2018", "es2015", "es6", "es2015.promise", "dom"],
-        "strict": false,
-        "declaration": true,
-        "moduleResolution": "node",
-        "allowSyntheticDefaultImports": true,
-        "types": ["node", "jest"],
-        "sourceMap": true,
-        "resolveJsonModule": true,
-        "downlevelIteration": true,
-        "skipLibCheck": true
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedDeclarations": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@thomaschaplin/image-to-totp": ["./src/index.ts"],
+      "@thomaschaplin/image-to-totp/core": ["./src/core.ts"]
     },
-    "include": ["src/**/*"],
-    "exclude": ["./node_modules", "./build", "src/__tests__/**/*"]
+    "declaration": true,
+    "noEmit": true
+  },
+  "include": ["src", "test", "examples", "scripts"],
+  "exclude": ["examples/playwright"]
 }
