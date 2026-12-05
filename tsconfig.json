@@ -16,6 +16,10 @@
     "rewriteRelativeImportExtensions": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
+    "paths": {
+      "@thomaschaplin/image-to-totp": ["./src/index.ts"],
+      "@thomaschaplin/image-to-totp/core": ["./src/core.ts"]
+    },
     "declaration": true,
     "noEmit": true
   },

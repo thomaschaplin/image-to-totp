@@ -3,7 +3,28 @@ import { OtpError } from "./errors.ts";
 import { assertAlgorithm, assertInteger } from "./otp.ts";
 import type { HashAlgorithm, OtpAccount, OtpType, SecretInput } from "./types.ts";
 
-const URI_PATTERN = /^otpauth:\/\/([^/?#]*)\/?([^?#]*)(?:\?([^#]*))?(?:#.*)?$/i;
+const SCHEME = "otpauth://";
+
+/**
+ * Split `otpauth://TYPE/LABEL?QUERY#FRAGMENT` into its parts with plain index lookups,
+ * which run in linear time. A single regex with adjacent optional groups backtracks
+ * polynomially on hostile input. Returns `undefined` if the scheme is wrong.
+ */
+const splitUri = (
+  uri: string,
+): { rawType: string; rawLabel: string; rawQuery: string } | undefined => {
+  if (uri.slice(0, SCHEME.length).toLowerCase() !== SCHEME) return undefined;
+  let rest = uri.slice(SCHEME.length);
+  const hash = rest.indexOf("#");
+  if (hash !== -1) rest = rest.slice(0, hash);
+  const question = rest.indexOf("?");
+  const rawQuery = question === -1 ? "" : rest.slice(question + 1);
+  const path = question === -1 ? rest : rest.slice(0, question);
+  const slash = path.indexOf("/");
+  return slash === -1
+    ? { rawType: path, rawLabel: "", rawQuery }
+    : { rawType: path.slice(0, slash), rawLabel: path.slice(slash + 1), rawQuery };
+};
 
 /**
  * The input to {@link buildUri}. Only `secret` is required; everything else falls back
@@ -51,11 +72,11 @@ export const isOtpUri = (value: string): boolean =>
  */
 export const parseUri = (uri: string): OtpAccount => {
   const trimmed = uri.trim();
-  const match = URI_PATTERN.exec(trimmed);
-  if (!match) {
+  const parts = splitUri(trimmed);
+  if (!parts) {
     throw invalid(trimmed, 'expected the form "otpauth://TYPE/LABEL?secret=SECRET&...".');
   }
-  const [, rawType = "", rawLabel = "", rawQuery = ""] = match;
+  const { rawType, rawLabel, rawQuery } = parts;
   const params = new URLSearchParams(rawQuery);
 
   let type = rawType.toLowerCase();

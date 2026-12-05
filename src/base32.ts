@@ -30,8 +30,14 @@ export const base32Encode = (bytes: Uint8Array, options: { padding?: boolean } =
  * Normalise a human-entered Base32 secret: uppercase it and remove whitespace, hyphens
  * and trailing `=` padding. `"jbsw y3dp-ehpk 3pxp=="` becomes `"JBSWY3DPEHPK3PXP"`.
  */
-export const normalizeBase32 = (input: string): string =>
-  input.replace(/[\s-]/g, "").replace(/=+$/, "").toUpperCase();
+export const normalizeBase32 = (input: string): string => {
+  const compact = input.replace(/[\s-]/g, "");
+  // Trim trailing padding with a loop. The regex /=+$/ backtracks quadratically on
+  // input like "====…x".
+  let end = compact.length;
+  while (end > 0 && compact.charCodeAt(end - 1) === 0x3d /* = */) end--;
+  return compact.slice(0, end).toUpperCase();
+};
 
 /**
  * Decode an RFC 4648 Base32 string. The input is case-insensitive and may contain

@@ -54,3 +54,12 @@ describe("base32", () => {
     expect(isBase32("ABC1")).toBe(false);
   });
 });
+
+describe("hostile input (ReDoS regression)", () => {
+  it("normalises long padding runs in linear time", () => {
+    const start = performance.now();
+    expect(normalizeBase32(`${"=".repeat(100_000)}x`)).toHaveLength(100_001);
+    expect(normalizeBase32(`AB${"=".repeat(100_000)}`)).toBe("AB");
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+});

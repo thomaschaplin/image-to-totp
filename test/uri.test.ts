@@ -216,3 +216,34 @@ describe("isOtpUri", () => {
     expect(isOtpUri("./qr.png")).toBe(false);
   });
 });
+
+describe("hostile input (ReDoS regression)", () => {
+  // Before the fix, 50k characters took several seconds. Linear parsing takes milliseconds,
+  // so the generous limit keeps this stable on slow CI runners.
+  const fast = (fn: () => unknown) => {
+    const start = performance.now();
+    try {
+      fn();
+    } catch {
+      // Only the running time matters here.
+    }
+    return performance.now() - start;
+  };
+
+  it("parses long padding runs in linear time", () => {
+    expect(fast(() => parseUri(`otpauth://totp/x?secret=${"=".repeat(50_000)}x`))).toBeLessThan(
+      500,
+    );
+  });
+
+  it("parses long labels with odd characters in linear time", () => {
+    expect(fast(() => parseUri(`otpauth://${'"'.repeat(50_000)}#\nx`))).toBeLessThan(500);
+    expect(fast(() => parseUri(`otpauth://totp${"/".repeat(50_000)}?secret=A#\n`))).toBeLessThan(
+      500,
+    );
+  });
+
+  it("ignores everything after #, including newlines", () => {
+    expect(parseUri("otpauth://totp/x?secret=JBSWY3DPEHPK3PXP#frag\nment").account).toBe("x");
+  });
+});
