@@ -3,10 +3,15 @@ name: Release
 # Publishes to npm when a GitHub Release is published (for example, tag v3.0.0).
 # Run it manually from the Actions tab to do a dry run with every check, without publishing.
 #
-# One-time setup, in either form:
-#   - Recommended: npm "Trusted Publishing". On npmjs.com, open the package settings and
-#     add this repository and the workflow file `release.yml`. No token is needed.
-#   - Or: create an npm automation token and save it as the repository secret NPM_TOKEN.
+# Authentication uses npm Trusted Publishing (OIDC): no npm token is stored anywhere.
+# One-time setup (docs/RELEASING.md has the full steps):
+#   npmjs.com → @thomaschaplin/image-to-totp → Settings → Trusted publishing → GitHub Actions
+#     Organization or user: thomaschaplin
+#     Repository:           image-to-totp
+#     Workflow filename:    release.yml
+#     Environment name:     npm
+#     Allowed actions:      tick "npm publish"
+# Provenance is generated automatically. Do the first publish within 2 days of setting this up.
 
 on:
   release:
@@ -66,7 +71,5 @@ jobs:
           VERSION="$(node -p 'require("./package.json").version')"
           if [[ "$VERSION" == *-* ]]; then echo "tag=next" >> "$GITHUB_OUTPUT"; else echo "tag=latest" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Publish
-        run: npm publish --provenance --access public --tag ${{ steps.tag.outputs.tag }} ${{ (github.event_name == 'workflow_dispatch' && inputs.dry-run) && '--dry-run' || '' }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish (authenticates with OIDC trusted publishing; no token needed)
+        run: npm publish --access public --tag ${{ steps.tag.outputs.tag }} ${{ (github.event_name == 'workflow_dispatch' && inputs.dry-run) && '--dry-run' || '' }}

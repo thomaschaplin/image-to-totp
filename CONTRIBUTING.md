@@ -63,3 +63,6 @@ Add an entry under the unreleased section of `CHANGELOG.md`.
 2. Publish a GitHub Release for the tag. The `Release` workflow tests, builds and
    publishes to npm with provenance.
 3. Use _Actions → Release → Run workflow_ for a dry run at any time.
+
+The one-time npm Trusted Publishing setup and troubleshooting are in
+[docs/RELEASING.md](docs/RELEASING.md).

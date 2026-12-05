@@ -318,8 +318,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the project layout and guidelines.
 | [`dependabot.yml`](.github/dependabot.yml)     | Weekly                                              | Dependency and Action updates                                                                                                                                                                                    |
 
 **To release:** bump the version (`npm version minor`), push the tag, and publish a GitHub
-Release for it. The workflow does the rest. The one-time npm setup is described at the top
-of [`release.yml`](.github/workflows/release.yml).
+Release for it. The workflow does the rest, authenticating with npm Trusted Publishing, so
+no token is stored. The one-time setup and the full release checklist are in
+[docs/RELEASING.md](docs/RELEASING.md).
 
 ## Roadmap
 
