@@ -44,8 +44,10 @@ jobs:
           node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
-      - name: Upgrade npm (trusted publishing needs npm 11.5.1 or later)
-        run: npm install --global npm@latest
+      # Trusted publishing needs npm 11.5.1 or later. Pin the major version so a new npm
+      # release can't change behaviour in the middle of a release.
+      - name: Upgrade npm to the latest 11.x
+        run: npm install --global npm@11
       - run: npm ci
 
       - name: Check that the release tag matches package.json

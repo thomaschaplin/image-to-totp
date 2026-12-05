@@ -70,9 +70,21 @@ nothing reaches npm until you approve the run.
 
 ### Dry run
 
-Go to **Actions → Release → Run workflow** and leave **Dry run** ticked. It runs every check
-and `npm publish --dry-run`, so you can see exactly what would be published without
-publishing anything.
+Push the release tag first (step 3 above). Then go to **Actions → Release → Run workflow**,
+set **Use workflow from** to **Tags → `vX.Y.Z`**, leave **Dry run** ticked, and approve the
+`npm` environment when GitHub asks. It runs every check and `npm publish --dry-run`, so you
+can see exactly what would be published without publishing anything.
+
+A dry run has to start from a tag: the `npm` environment only accepts deployments from `v*`
+tags, and it rejects a run started from `master` before any step runs.
+
+Pushing a tag publishes nothing; only publishing the GitHub Release does. If a dry run finds
+a problem, fix it on `master`, then move the tag to the fixed commit before releasing:
+
+```sh
+git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z     # delete it locally and on GitHub
+git pull && git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z
+```
 
 ## Troubleshooting
 

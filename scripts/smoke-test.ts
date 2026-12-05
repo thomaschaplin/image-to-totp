@@ -18,7 +18,11 @@ const sh = (cmd: string, args: string[], cwd: string): string =>
 
 const dir = mkdtempSync(join(tmpdir(), "image-to-totp-smoke-"));
 try {
-  const [packed] = JSON.parse(sh(npm, ["pack", "--json", "--pack-destination", dir], root));
+  // npm 11 prints an array of results; npm 12 prints an object keyed by package name.
+  const packResult = JSON.parse(sh(npm, ["pack", "--json", "--pack-destination", dir], root));
+  const [packed] = Array.isArray(packResult) ? packResult : Object.values(packResult);
+  if (!packed?.filename)
+    throw new Error(`Unexpected npm pack output: ${JSON.stringify(packResult)}`);
   console.log(`packed ${packed.filename} (${packed.files.length} files, ${packed.size} bytes)`);
 
   writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "smoke", private: true }));
