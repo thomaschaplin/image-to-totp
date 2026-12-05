@@ -1,0 +1,72 @@
+name: Release
+
+# Publishes to npm when a GitHub Release is published (for example, tag v3.0.0).
+# Run it manually from the Actions tab to do a dry run with every check, without publishing.
+#
+# One-time setup, in either form:
+#   - Recommended: npm "Trusted Publishing". On npmjs.com, open the package settings and
+#     add this repository and the workflow file `release.yml`. No token is needed.
+#   - Or: create an npm automation token and save it as the repository secret NPM_TOKEN.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Dry run (run every check and `npm publish --dry-run`)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm provenance and trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: Upgrade npm (trusted publishing needs npm 11.5.1 or later)
+        run: npm install --global npm@latest
+      - run: npm ci
+
+      - name: Check that the release tag matches package.json
+        if: github.event_name == 'release'
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VERSION="$(node -p 'require("./package.json").version')"
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "::error::Release tag v$TAG does not match package.json version $VERSION"
+            exit 1
+          fi
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+      - run: npm run check:package
+      - run: npm run smoke
+
+      - name: Choose the npm dist-tag
+        id: tag
+        run: |
+          VERSION="$(node -p 'require("./package.json").version')"
+          if [[ "$VERSION" == *-* ]]; then echo "tag=next" >> "$GITHUB_OUTPUT"; else echo "tag=latest" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Publish
+        run: npm publish --provenance --access public --tag ${{ steps.tag.outputs.tag }} ${{ (github.event_name == 'workflow_dispatch' && inputs.dry-run) && '--dry-run' || '' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

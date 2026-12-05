@@ -1,38 +1,28 @@
 ---
-name: Bug report
-about: Create a report to help us improve
-title: ''
-labels: ''
-assignees: ''
 
+name: Bug report
+about: Something isn't working as expected
+title: ""
+labels: bug
+assignees: ""
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+**What happened?**
+A clear description of the bug, and the full error, including `error.code` if it is an `OtpError`.
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**How to reproduce**
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+```ts
+// The smallest code sample that shows the problem.
+// ⚠️ Don't paste real secrets or real QR codes. Generate a test one instead.
+```
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**Expected behaviour**
 
-**Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
+**Environment**
 
-**Smartphone (please complete the following information):**
- - Device: [e.g. iPhone6]
- - OS: [e.g. iOS8.1]
- - Browser [e.g. stock browser, safari]
- - Version [e.g. 22]
-
-**Additional context**
-Add any other context about the problem here.
+- `@thomaschaplin/image-to-totp` version:
+- Node.js version (`node -v`), or browser:
+- OS:
+- Test framework (Playwright, Cypress, …) and version, if relevant:
+- Input type (file path, Buffer from a screenshot, data: URL, …):
